@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Controle+ | Suas finanças, sob controle</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- NOTIFICAÇÃO TOAST GLOBAL -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- TELA DE AUTENTICAÇÃO (LOGIN / CADASTRO) -->
+  <section id="auth-screen" class="auth-container">
+    <div class="auth-left">
+      <div class="brand-logo">
+        <span class="logo-icon">C+</span>
+        <span class="logo-text">controle<strong>+</strong></span>
+      </div>
+      <div class="auth-hero">
+        <span class="eyebrow">CONTROLE FINANCEIRO</span>
+        <h1>Suas finanças,<br>sob controle.</h1>
+        <p>Registre gastos, acompanhe vencimentos e entenda para onde seu dinheiro está indo.</p>
+      </div>
+    </div>
+
+    <div class="auth-right">
+      <!-- Formulário de Login -->
+      <form id="login-form" class="auth-card" novalidate>
+        <h2>Bem-vindo de volta</h2>
+        <p class="subtitle">Entre com sua conta para continuar</p>
+
+        <div class="form-group">
+          <label for="login-email">E-mail</label>
+          <input type="email" id="login-email" autocomplete="email" placeholder="joao@email.com" required />
+        </div>
+
+        <div class="form-group">
+          <label for="login-senha">Senha</label>
+          <input type="password" id="login-senha" autocomplete="current-password" placeholder="••••••••" required />
+        </div>
+
+        <div class="auth-options">
+          <label class="checkbox-label">
+            <input type="checkbox" id="lembrar-mim" checked />
+            <span>Lembrar de mim</span>
+          </label>
+          <a href="#" id="btn-esqueci-senha" class="link-green">Esqueci minha senha</a>
+        </div>
+
+        <button type="submit" id="btn-login-submit" class="btn btn-primary btn-block">Entrar</button>
+        <div id="login-alerta" class="form-alert hidden"></div>
+
+        <p class="auth-switch">
+          Não possui uma conta? <a href="#" id="btn-ir-cadastro" class="link-green">Criar conta</a>
+        </p>
+      </form>
+
+      <!-- Formulário de Registro -->
+      <form id="register-form" class="auth-card hidden" novalidate>
+        <h2>Criar nova conta</h2>
+        <p class="subtitle">Configure seu perfil financeiro inicial</p>
+
+        <div class="form-group">
+          <label for="reg-nome">Nome</label>
+          <input type="text" id="reg-nome" autocomplete="name" placeholder="João Silva" required />
+        </div>
+
+        <div class="form-group">
+          <label for="reg-email">E-mail</label>
+          <input type="email" id="reg-email" autocomplete="email" placeholder="joao@email.com" required />
+        </div>
+
+        <div class="form-group">
+          <label for="reg-senha">Senha</label>
+          <input type="password" id="reg-senha" autocomplete="new-password" placeholder="Mínimo 6 caracteres" required />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="reg-renda">Renda Mensal (R$)</label>
+            <input type="number" step="0.01" min="0" id="reg-renda" placeholder="2800.00" required />
+          </div>
+          <div class="form-group">
+            <label for="reg-dinheiro">Dinheiro Total Extra (R$)</label>
+            <input type="number" step="0.01" min="0" id="reg-dinheiro" placeholder="450.00" value="0" />
+          </div>
+        </div>
+
+        <button type="submit" id="btn-reg-submit" class="btn btn-primary btn-block">Cadastrar e Entrar</button>
+        <div id="reg-alerta" class="form-alert hidden"></div>
+
+        <p class="auth-switch">
+          Já possui uma conta? <a href="#" id="btn-ir-login" class="link-green">Fazer login</a>
+        </p>
+      </form>
+    </div>
+  </section>
+
+  <!-- APLICAÇÃO PRINCIPAL (ÁREA LOGADA) -->
+  <div id="app-shell" class="app-layout hidden">
+    <!-- Barra Lateral -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-logo">
+          <span class="logo-icon">C+</span>
+          <span class="logo-text">controle<strong>+</strong></span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button type="button" class="nav-item active" data-view="inicio">
+          <span class="nav-icon">⌂</span> <span>Início</span>
+        </button>
+        <button type="button" class="nav-item" data-view="gastos">
+          <span class="nav-icon">↓</span> <span>Gastos</span>
+        </button>
+        <button type="button" class="nav-item" data-view="contas">
+          <span class="nav-icon">▤</span> <span>Contas</span>
+        </button>
+        <button type="button" class="nav-item" data-view="relatorios">
+          <span class="nav-icon">📊</span> <span>Relatórios</span>
+        </button>
+        <button type="button" class="nav-item" data-view="perfil">
+          <span class="nav-icon">👤</span> <span>Perfil</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button type="button" id="btn-logout" class="nav-item logout-btn">
+          <span class="nav-icon">↪</span> <span>Sair</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Área Principal -->
+    <main class="main-content">
+      <!-- Topbar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="btn-back-home" class="btn btn-secondary btn-sm hidden">← Voltar ao início</button>
+          <span id="breadcrumb-title" class="breadcrumb">Início</span>
+        </div>
+        <div class="topbar-right">
+          <button type="button" id="btn-toggle-theme" class="icon-btn" title="Alternar tema">☀</button>
+          <button type="button" id="btn-ajuda" class="btn btn-secondary btn-sm">? Ajuda</button>
+        </div>
+      </header>
+
+      <!-- VIEW 1: INÍCIO (DASHBOARD) -->
+      <section id="view-inicio" class="view-section">
+        <div class="page-header">
+          <div>
+            <span id="current-month-label" class="eyebrow-green">DEZEMBRO 2026</span>
+            <h1 id="welcome-title">Olá!</h1>
+            <p class="subtitle">Sua renda, seus gastos e o que sobrou neste mês.</p>
+          </div>
+          <div class="header-actions">
+            <button type="button" id="btn-refresh-dash" class="btn btn-secondary btn-sm">↻ Atualizar</button>
+          </div>
+        </div>
+
+        <!-- Barra Visão do Mês -->
+        <div class="card progress-card">
+          <div class="progress-header">
+            <div>
+              <h3>Visão do mês</h3>
+              <p class="subtitle">Compare a renda disponível com o total gasto e a economia.</p>
+            </div>
+            <span id="dash-disponivel" class="text-green bold">R$ 0,00 disponíveis</span>
+          </div>
+          <div class="progress-bar-track">
+            <div id="bar-economizado" class="progress-fill-green" style="width: 100%"></div>
+            <div id="bar-comprometido" class="progress-fill-red" style="width: 0%"></div>
+          </div>
+          <div class="progress-labels">
+            <span id="label-economizado">100% economizado</span>
+            <span id="label-comprometido">0% comprometido</span>
+          </div>
+        </div>
+
+        <!-- 4 KPIs -->
+        <div class="kpi-grid">
+          <div class="card kpi-card">
+            <span class="kpi-label">Renda mensal</span>
+            <strong id="kpi-renda" class="kpi-value">R$ 0,00</strong>
+            <span id="kpi-saldo-extra" class="kpi-foot">Saldo extra: R$ 0,00</span>
+          </div>
+          <div class="card kpi-card">
+            <span class="kpi-label">Gastos no mês</span>
+            <strong id="kpi-gastos" class="kpi-value">R$ 0,00</strong>
+            <span class="kpi-foot text-red">Despesas acumuladas</span>
+          </div>
+          <div class="card kpi-card">
+            <span class="kpi-label">Economia</span>
+            <strong id="kpi-economia" class="kpi-value">R$ 0,00</strong>
+            <span id="kpi-economia-pct" class="kpi-foot">0% da sua renda</span>
+          </div>
+          <div class="card kpi-card">
+            <span class="kpi-label">Contas próximas</span>
+            <strong id="kpi-contas-prox" class="kpi-value">0 contas</strong>
+            <span class="kpi-foot">Nos próximos 14 dias</span>
+          </div>
+        </div>
+
+        <!-- Atalhos Rápidos -->
+        <div class="quick-actions">
+          <button type="button" class="btn btn-primary" data-action="novo-gasto">+ Cadastrar gasto</button>
+          <button type="button" class="btn btn-secondary" data-action="nova-conta">+ Cadastrar conta</button>
+          <button type="button" class="btn btn-secondary" data-goto="relatorios">📊 Ver relatórios</button>
+        </div>
+
+        <!-- Listas Resumo -->
+        <div class="split-grid">
+          <div class="card">
+            <div class="card-header">
+              <h3>Próximos vencimentos</h3>
+              <a href="#" class="link-green" data-goto="contas">Ver todos</a>
+            </div>
+            <div id="dash-lista-contas" class="mini-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Últimos gastos</h3>
+              <a href="#" class="link-green" data-goto="gastos">Ver todos</a>
+            </div>
+            <div id="dash-lista-gastos" class="mini-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: MEUS GASTOS -->
+      <section id="view-gastos" class="view-section hidden">
+        <div class="page-header">
+          <div>
+            <span class="eyebrow">GASTOS</span>
+            <h1>Meus gastos</h1>
+            <p class="subtitle">Registre e acompanhe suas despesas.</p>
+          </div>
+          <button type="button" class="btn btn-primary" data-action="novo-gasto">+ Novo gasto</button>
+        </div>
+
+        <div class="filter-bar">
+          <div class="pill-group" id="gastos-categorias-pills">
+            <button type="button" class="pill active" data-cat="Todas">Todas</button>
+            <button type="button" class="pill" data-cat="Alimentação">Alimentação</button>
+            <button type="button" class="pill" data-cat="Saúde">Saúde</button>
+            <button type="button" class="pill" data-cat="Transporte">Transporte</button>
+            <button type="button" class="pill" data-cat="Lazer">Lazer</button>
+            <button type="button" class="pill" data-cat="Moradia">Moradia</button>
+            <button type="button" class="pill" data-cat="Outros">Outros</button>
+          </div>
+          <input type="text" id="gastos-busca" class="search-input" placeholder="Buscar produto/serviço..." />
+        </div>
+
+        <div class="card table-card">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Produto/Serviço</th>
+                <th>Categoria</th>
+                <th>Valor</th>
+                <th>Data</th>
+                <th>Pagamento</th>
+                <th class="text-right">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-gastos-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 3: CONTAS -->
+      <section id="view-contas" class="view-section hidden">
+        <div class="page-header">
+          <div>
+            <span class="eyebrow">CONTAS</span>
+            <h1>Contas</h1>
+            <p class="subtitle">Acompanhe seus próximos vencimentos.</p>
+          </div>
+          <button type="button" class="btn btn-primary" data-action="nova-conta">+ Nova conta</button>
+        </div>
+
+        <div class="kpi-grid kpi-grid-3">
+          <div class="card kpi-card">
+            <span class="kpi-label">Vencem em 7 dias</span>
+            <strong id="contas-kpi-7dias" class="kpi-value text-amber">0 contas</strong>
+          </div>
+          <div class="card kpi-card">
+            <span class="kpi-label">Contas recorrentes</span>
+            <strong id="contas-kpi-recorrentes" class="kpi-value text-purple">0 contas</strong>
+          </div>
+          <div class="card kpi-card">
+            <span class="kpi-label">Total previsto</span>
+            <strong id="contas-kpi-total" class="kpi-value text-red">R$ 0,00</strong>
+          </div>
+        </div>
+
+        <div class="card table-card">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>Valor</th>
+                <th>Vencimento</th>
+                <th>Recorrência</th>
+                <th>Status</th>
+                <th class="text-right">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-contas-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 4: RELATÓRIOS -->
+      <section id="view-relatorios" class="view-section hidden">
+        <div class="page-header">
+          <div>
+            <span class="eyebrow-green">RELATÓRIOS</span>
+            <h1>Relatórios</h1>
+            <p class="subtitle">Entenda tendências sem perder de vista o que mais importa.</p>
+          </div>
+          <button type="button" id="btn-refresh-rel" class="btn btn-secondary">↻ Atualizar dados</button>
+        </div>
+
+        <div class="card filter-card">
+          <span class="filter-label">Período</span>
+          <div class="pill-group" id="relatorios-periodos">
+            <button type="button" class="pill active" data-meses="1">Este mês</button>
+            <button type="button" class="pill" data-meses="3">Últimos 3 meses</button>
+            <button type="button" class="pill" data-meses="12">Este ano</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="card kpi-card">
+            <span class="kpi-label">Total gasto</span>
+            <strong id="rel-total-gasto" class="kpi-value text-red">R$ 0,00</strong>
+            <span class="kpi-foot">Soma dos gastos do período</span>
+          </div>
+          <div class="card kpi-card">
+            <span class="kpi-label">Gasto médio por mês</span>
+            <strong id="rel-media-mes" class="kpi-value text-amber">R$ 0,00</strong>
+            <span class="kpi-foot">Total dividido pelos meses</span>
+          </div>
+          <div class="card kpi-card">
+            <span class="kpi-label">Economia</span>
+            <strong id="rel-economia" class="kpi-value text-green">R$ 0,00</strong>
+            <span class="kpi-foot">Renda menos gastos</span>
+          </div>
+          <div class="card kpi-card">
+            <span class="kpi-label">Maior categoria</span>
+            <strong id="rel-maior-cat" class="kpi-value text-purple">-</strong>
+            <span id="rel-maior-cat-pct" class="kpi-foot">0% dos gastos registrados</span>
+          </div>
+        </div>
+
+        <div class="split-grid">
+          <div class="card">
+            <h3>Gastos por categoria</h3>
+            <p class="subtitle">Mostra quanto cada categoria representa no total gasto do período.</p>
+            <div id="chart-categorias" class="chart-box"></div>
+          </div>
+
+          <div class="card">
+            <h3>Distribuição detalhada</h3>
+            <p class="subtitle">Valores totais e percentual por categoria.</p>
+            <div id="rel-lista-categorias" class="mini-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: PERFIL -->
+      <section id="view-perfil" class="view-section hidden">
+        <div class="page-header">
+          <div>
+            <span class="eyebrow">CONTA</span>
+            <h1>Meu Perfil</h1>
+            <p class="subtitle">Atualize sua renda mensal e saldo extra disponível.</p>
+          </div>
+        </div>
+
+        <form id="perfil-form" class="card form-card" novalidate>
+          <div class="form-group">
+            <label for="perfil-nome">Nome completo</label>
+            <input type="text" id="perfil-nome" required />
+          </div>
+          <div class="form-group">
+            <label for="perfil-email">E-mail</label>
+            <input type="email" id="perfil-email" disabled />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="perfil-renda">Renda Mensal (R$)</label>
+              <input type="number" step="0.01" min="0" id="perfil-renda" required />
+            </div>
+            <div class="form-group">
+              <label for="perfil-dinheiro">Dinheiro Total Extra (R$)</label>
+              <input type="number" step="0.01" min="0" id="perfil-dinheiro" required />
+            </div>
+          </div>
+          <button type="submit" id="btn-perfil-submit" class="btn btn-primary">Salvar alterações</button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: CADASTRAR / EDITAR GASTO -->
+  <div id="modal-gasto" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h2 id="modal-gasto-titulo">Cadastrar gasto</h2>
+      <p class="subtitle">Registre uma nova despesa</p>
+
+      <form id="form-gasto" novalidate>
+        <input type="hidden" id="gasto-id" />
+        <div class="form-group">
+          <label for="gasto-produto">Produto ou serviço</label>
+          <input type="text" id="gasto-produto" placeholder="Ex: Mercado" required />
+        </div>
+
+        <div class="form-group">
+          <label for="gasto-valor">Valor (R$)</label>
+          <input type="number" step="0.01" min="0.01" id="gasto-valor" placeholder="0,00" required />
+        </div>
+
+        <div class="form-group">
+          <label for="gasto-data">Data da compra</label>
+          <input type="date" id="gasto-data" required />
+        </div>
+
+        <div class="form-group">
+          <label for="gasto-obs">Observação (opcional)</label>
+          <input type="text" id="gasto-obs" placeholder="Detalhes adicionais..." />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="gasto-categoria">Categoria</label>
+            <select id="gasto-categoria">
+              <option value="Alimentação">Alimentação</option>
+              <option value="Saúde">Saúde</option>
+              <option value="Transporte">Transporte</option>
+              <option value="Lazer">Lazer</option>
+              <option value="Moradia">Moradia</option>
+              <option value="Outros">Outros</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="gasto-pagamento">Forma de pagamento</label>
+            <select id="gasto-pagamento">
+              <option value="Cartão">Cartão</option>
+              <option value="Crédito">Crédito</option>
+              <option value="Débito">Débito</option>
+              <option value="Pix">Pix</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="btn-cancelar-gasto" class="btn btn-secondary">Cancelar</button>
+          <button type="submit" id="btn-salvar-gasto" class="btn btn-primary">Salvar gasto</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CADASTRAR / EDITAR CONTA -->
+  <div id="modal-conta" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h2 id="modal-conta-titulo">Cadastrar conta</h2>
+      <p class="subtitle">Adicione uma nova conta ou serviço</p>
+
+      <form id="form-conta" novalidate>
+        <input type="hidden" id="conta-id" />
+        <div class="form-group">
+          <label for="conta-nome">Nome da conta</label>
+          <input type="text" id="conta-nome" placeholder="Ex: Internet" required />
+        </div>
+
+        <div class="form-group">
+          <label for="conta-valor">Valor (R$)</label>
+          <input type="number" step="0.01" min="0.01" id="conta-valor" placeholder="0,00" required />
+        </div>
+
+        <div class="form-group">
+          <label for="conta-vencimento">Data de vencimento</label>
+          <input type="date" id="conta-vencimento" required />
+        </div>
+
+        <div class="form-group">
+          <label for="conta-obs">Observações</label>
+          <input type="text" id="conta-obs" placeholder="Opcional" />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="conta-recorrente">Conta recorrente?</label>
+            <select id="conta-recorrente">
+              <option value="true">Sim</option>
+              <option value="false">Não</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="conta-frequencia">Frequência</label>
+            <select id="conta-frequencia">
+              <option value="mensal">Mensal</option>
+              <option value="semanal">Semanal</option>
+              <option value="diaria">Diária</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="btn-cancelar-conta" class="btn btn-secondary">Cancelar</button>
+          <button type="submit" id="btn-salvar-conta" class="btn btn-primary">Salvar conta</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
